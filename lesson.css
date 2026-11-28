@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Arya:wght@400;700&display=swap");
+@import url("footer.css");
 
 * {
     box-sizing: border-box;
@@ -21,35 +22,62 @@ h1, h2, h3, p, button, span {
 
 /* --- TOP NAV BAR --- */
 #topSection {
-    height: 5.5vw;
+    height: 6vw;
     background-color: #104170;
     display: flex;
     align-items: center;
-    padding: 0 2vw;
-    gap: 1.5vw;
+    gap: 2vw;
+    margin-bottom: 0;
 }
 
 #webText {
-    letter-spacing: 0.2vw;
-    font-size: 2.6vw;
+    line-height: 6vw;
+    letter-spacing: 0.25vw;
+    font-size: 3vw;
+    margin-left: 1.7vw;
     color: white;
-    cursor: pointer;
-    margin-right: auto;
 }
 
-.topButton {
-    height: 3.2vw;
-    padding: 0 1.5vw;
-    font-size: 1.8vw;
-    font-weight: 700;
+#loginButton {
+    height: 3.4vw;
+    width: 9vw;
+    font-size: 2vw;
+    font-weight: bolder;
     color: #ffffff;
-    border-radius: 0.8vw;
-    border: 0.25vw solid #3098F6;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1vw;
+    border-color: #3098F6;
     background-color: #68C5F8;
-    -webkit-text-stroke: 0.15vw #3098F6;
+    border-style: solid;
+    -webkit-text-stroke: 0.2vw #3098F6;
+    paint-order: stroke fill;
+    margin-right: 1vw;
+    cursor: pointer;
+}
+
+#sourcesButton {
+    height: 3.4vw;
+    width: 12vw;
+    font-size: 2vw;
+    font-weight: bolder;
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1vw;
+    border-color: #3098F6;
+    background-color: #68C5F8;
+    margin-left: 48vw;
+    border-style: solid;
+    -webkit-text-stroke: 0.2vw #3098F6;
     paint-order: stroke fill;
     cursor: pointer;
 }
+
 
 /* --- MODULE HEADER BANNER --- */
 #moduleBanner {
@@ -544,4 +572,66 @@ body.blue-theme #sidebar {
     background-color: #16a34a;
     cursor: default;
     transform: none;
+}
+
+/* =========================
+   READING LESSON COMPLETION BUTTONS
+========================= */
+
+#completeReadingBtn {
+    display: block;
+    margin: 25px auto;
+    padding: 0.6vw 1.8vw;
+    color: white;
+    font-family: 'Arya', sans-serif;
+    font-size: 1.5vw;
+    font-weight: bold;
+    border: 0.2vw solid transparent;
+    border-radius: 0.6vw;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+/* MODULE 1 — PINK */
+body.pink-theme #completeReadingBtn {
+    background: linear-gradient(to right, #ea6f8b, #f69fb3);
+    border-color: #c74765;
+}
+
+/* MODULE 2 — ORANGE */
+body.orange-theme #completeReadingBtn {
+    background: linear-gradient(to right, #ed963f, #f7bd76);
+    border-color: #bd6c20;
+}
+
+/* MODULE 3 — BLUE */
+body.blue-theme #completeReadingBtn {
+    background: linear-gradient(to right, #4389d1, #83b8ed);
+    border-color: #245b99;
+}
+
+/* HOVER EFFECT */
+#completeReadingBtn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+/* COMPLETED STATE */
+#completeReadingBtn.completed {
+    filter: brightness(0.94);
+    cursor: pointer;
+}
+
+/* KEEP BUTTON CLICKABLE TO UNMARK */
+#completeReadingBtn.completed:hover {
+    filter: brightness(1.02);
+}
+
+/* MOBILE SIZING */
+@media (max-width: 700px) {
+    #completeReadingBtn {
+        font-size: 14px;
+        padding: 8px 18px;
+        border-width: 2px;
+    }
 }

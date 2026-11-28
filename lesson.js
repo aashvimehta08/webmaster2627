@@ -280,11 +280,11 @@ function loadProgress() {
 
 // LOAD LESSON
 
+
 function loadLesson(index) {
     if (index < 0 || index >= lessons.length) return;
 
     currentLessonIndex = index;
-
     const lesson = lessons[index];
 
     document.querySelectorAll(".nav-card").forEach((card, i) => {
@@ -302,40 +302,45 @@ function loadLesson(index) {
 
         const articleBody = document.getElementById("articleBody");
 
-        // Clear previous content and completion buttons.
+        // Preserve the original article content.
         articleBody.textContent = lesson.body;
 
-        // Add a completion button to reading lessons 0 and 2.
+        // Add a completion toggle to reading lessons 0 and 2.
         if (index === 0 || index === 2) {
             const completeButton = document.createElement("button");
-
             completeButton.id = "completeReadingBtn";
 
-            const savedStatus = getProgress()[`${moduleNumber}-${index}`];
+            function updateButton() {
+                const savedStatus = getProgress()[`${moduleNumber}-${index}`];
 
-            const alreadyComplete =
-                savedStatus === "COMPLETE" ||
-                (typeof savedStatus === "string" &&
-                    savedStatus.includes("COMPLETE"));
+                const isComplete =
+                    savedStatus === "COMPLETE" ||
+                    savedStatus === true;
 
-            completeButton.textContent = alreadyComplete
-                ? "✓ Completed"
-                : "Mark as Complete";
+                completeButton.textContent = isComplete
+                    ? "✓ Completed"
+                    : "Mark as Complete";
 
-            completeButton.disabled = alreadyComplete;
-
-            if (alreadyComplete) {
-                completeButton.classList.add("completed");
+                completeButton.classList.toggle("completed", isComplete);
             }
 
             completeButton.addEventListener("click", () => {
-                saveProgress(index, "COMPLETE");
+                const savedStatus = getProgress()[`${moduleNumber}-${index}`];
 
-                completeButton.textContent = "✓ Completed";
-                completeButton.disabled = true;
-                completeButton.classList.add("completed");
+                const isComplete =
+                    savedStatus === "COMPLETE" ||
+                    savedStatus === true;
+
+                if (isComplete) {
+                    saveProgress(index, "NOT STARTED");
+                } else {
+                    saveProgress(index, "COMPLETE");
+                }
+
+                updateButton();
             });
 
+            updateButton();
             articleBody.appendChild(completeButton);
         }
 
@@ -343,7 +348,6 @@ function loadLesson(index) {
             lesson.imageText;
 
         document.getElementById("submitQuizBtn").style.display = "none";
-
         document.getElementById("articleScrollArea").scrollTop = 0;
 
     } else {
@@ -351,8 +355,6 @@ function loadLesson(index) {
 
         document.getElementById("articleView").style.display = "none";
         document.getElementById("quizView").style.display = "flex";
-
-        // Make sure the quiz button is visible when opening a quiz.
         document.getElementById("submitQuizBtn").style.display = "inline-block";
 
         currentQuestionIndex = 0;
@@ -361,6 +363,7 @@ function loadLesson(index) {
         renderQuestion();
     }
 }
+
 
 
 // RENDER QUIZ QUESTIONS
