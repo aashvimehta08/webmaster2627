@@ -84,38 +84,22 @@ body {
 }
 #loginTitle {
     display: inline-block;
-    background: linear-gradient(
-        to bottom,
-        #55C7FA,
-        #38B9F5,
-        #1686D2
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 0.15vw #07549C;
+    color: rgb(253, 253, 253);
+     -webkit-text-stroke: 0.15vw #104170;
     paint-order: stroke fill;
-    filter: drop-shadow(0.1vw 0.1vw 0.1vw #174A7B);
 }
 #orTitle {
-    color: white;
+    color: rgb(253, 253, 253);
     font-size: 8vw;
     line-height: 1.15;
+    -webkit-text-stroke: 0.15vw #104170;
+    paint-order: stroke fill;
 }
 #signupTitle {
     display: inline-block;
-    background: linear-gradient(
-        to bottom,
-        #FFD2A1,
-        #F9B77E,
-        #F28F50
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 0.15vw #E9874D;
+    color: rgb(253, 253, 253);
+    -webkit-text-stroke: 0.15vw #104170;
     paint-order: stroke fill;
-    filter: drop-shadow(0.1vw 0.1vw 0.1vw #B96B3E);
 }
 .formContainer {
     width: 54vw;
@@ -144,7 +128,6 @@ body {
     );
     border: 0.2vw solid #879BB8;
     border-radius: 0.2vw;
-    box-shadow: 0 0.3vw 0.8vw #536B8C;
     outline: none;
 }
 .formSection input::placeholder {
@@ -181,7 +164,6 @@ body {
         #65C9F5
     );
     border-color: #1478DB;
-    box-shadow: 0 0.3vw 0.8vw #6686B1;
 }
 .divider {
     display: flex;
@@ -211,7 +193,6 @@ body {
         #FFD09B
     );
     border-color: #F49A54;
-    box-shadow: 0 0.3vw 0.8vw #C99A79;
     margin-top: 1.5vw;
     margin-bottom: 2vw;
 }
