@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,127 +6,260 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modules</title>
     <link rel="stylesheet" href="modules.css">
-   <!-- <script type="module">
-        // Students must be logged in to view modules (data itself is protected by RLS).
-        import { requireAuth } from './js/auth.js';
-        requireAuth(); 
-    </script> -->
 </head>
 <body>
+
     <div id="topSection">
         <h1 id="webText">BRAINGAINZ.EDU</h1>
-        <button id="sourcesButton" class="topButton" type="button" onclick="window.location.href='sources.html'">REFERENCES</button>
-        <button id="loginButton" class="topButton" type="button" onclick="window.location.href='index.html'">HOME</button>
+        <button id="sourcesButton" class="topButton" type="button"
+            onclick="window.location.href='sources.html'">REFERENCES</button>
+        <button id="loginButton" class="topButton" type="button"
+            onclick="window.location.href='index.html'">HOME</button>
     </div>
 
     <div id="topArea">
         <div id="topLeft">
             <h1 id="title">MODULES</h1>
-            <h2 id="description">bksj dvnlsf vsflivnslv ok like i need word her and its too hard to come up with nonsense so this is what you get</h2>
+            <h2 id="description">
+                Explore artificial intelligence through interactive lessons,
+                practical exercises, and quizzes. Complete each module to
+                strengthen your AI knowledge and develop responsible digital skills.
+            </h2>
         </div>
+
         <div id="topRight">
             <div id="cashBox" class="topRight">
                 <h1 id="cashTitle">CASH: $2439</h1>
             </div>
-            <button id="shopButton" class="topRight">GAME SHOP</button>
+            <button id="shopButton" class="topRight" type="button">
+                GAME SHOP
+            </button>
         </div>
     </div>
 
     <div id="modulesContainer">
-        <!-- Module 1 (Open by default) -->
+
+        <!-- MODULE 1 -->
         <details class="module-card pink" open>
             <summary class="module-header">
                 <div class="module-info">
-                    <span class="module-title">MODULE 1: FUNDAMENTAL AI CONCEPTS</span>
-                    <span class="module-desc">Extra description idk belhaoidlfjdskfig</span>
+                    <span class="module-title">
+                        MODULE 1: FUNDAMENTAL AI CONCEPTS
+                    </span>
+                    <span class="module-desc">
+                        Explore the foundations of artificial intelligence
+                        and understand how machine learning systems work.
+                    </span>
                 </div>
                 <span class="arrow-icon">❯</span>
             </summary>
+
             <div class="module-content">
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module1.html?mod=1&les=0'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">READING ARTICLE [1.1-1.2]: TOPIC NAME</span>
-                        <span class="sub-status">100% - COMPLETE</span>
+                        <span class="sub-title">
+                            READING ARTICLE [1.1-1.2]: WHAT IS ARTIFICIAL INTELLIGENCE?
+                        </span>
+                        <span class="sub-status" id="status-1-0">NOT STARTED</span>
                     </div>
                 </div>
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module1.html?mod=1&les=1'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">MINI QUIZ [1.1-1.2]: TOPIC NAME</span>
-                        <span class="sub-status">4/5 (80%) - <u>TRY AGAIN</u></span>
+                        <span class="sub-title">
+                            MINI QUIZ [1.1-1.2]: AI FUNDAMENTALS
+                        </span>
+                        <span class="sub-status" id="status-1-1">NOT STARTED</span>
                     </div>
                 </div>
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module1.html?mod=1&les=2'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">READING ARTICLE [1.3-1.4]: TOPIC NAME</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            READING ARTICLE [1.3-1.4]: HOW MACHINE LEARNING WORKS
+                        </span>
+                        <span class="sub-status" id="status-1-2">NOT STARTED</span>
                     </div>
                 </div>
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module1.html?mod=1&les=3'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">MODULE 1 QUIZ [1.1-1.4]</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            MODULE 1 QUIZ [1.1-1.4]: FINAL ASSESSMENT
+                        </span>
+                        <span class="sub-status" id="status-1-3">NOT STARTED</span>
                     </div>
                 </div>
+
             </div>
         </details>
 
-        <!-- Module 2 (Closed by default) -->
+
+        <!-- MODULE 2 -->
         <details class="module-card orange">
             <summary class="module-header">
                 <div class="module-info">
-                    <span class="module-title">MODULE 2: PRACTICE AI TOOLS AND TECHNIQUES</span>
-                    <span class="module-desc">Extra description idk belhaoidlfjdskfig</span>
+                    <span class="module-title">
+                        MODULE 2: PRACTICAL AI TOOLS AND TECHNIQUES
+                    </span>
+                    <span class="module-desc">
+                        Learn how to interact with AI tools, create effective
+                        prompts, and improve AI-generated results.
+                    </span>
                 </div>
                 <span class="arrow-icon">❯</span>
             </summary>
+
             <div class="module-content">
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module2.html?mod=2&les=0'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">READING ARTICLE [2.1-2.2]: PROMPT BASICS</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            READING ARTICLE [2.1-2.2]: PROMPT BASICS
+                        </span>
+                        <span class="sub-status" id="status-2-0">NOT STARTED</span>
                     </div>
                 </div>
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module2.html?mod=2&les=1'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">MODULE 2 QUIZ [2.1-2.2]</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            MINI QUIZ [2.1-2.2]: PROMPT PRACTICE
+                        </span>
+                        <span class="sub-status" id="status-2-1">NOT STARTED</span>
                     </div>
                 </div>
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module2.html?mod=2&les=2'">
+                    <span class="branch-arrow">↳</span>
+                    <div class="sub-item">
+                        <span class="sub-title">
+                            READING ARTICLE [2.3-2.4]: ADVANCED TECHNIQUES
+                        </span>
+                        <span class="sub-status" id="status-2-2">NOT STARTED</span>
+                    </div>
+                </div>
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module2.html?mod=2&les=3'">
+                    <span class="branch-arrow">↳</span>
+                    <div class="sub-item">
+                        <span class="sub-title">
+                            MODULE 2 QUIZ [2.1-2.4]: FINAL ASSESSMENT
+                        </span>
+                        <span class="sub-status" id="status-2-3">NOT STARTED</span>
+                    </div>
+                </div>
+
             </div>
         </details>
 
-        <!-- Module 3 (Closed by default) -->
+
+        <!-- MODULE 3 -->
         <details class="module-card blue">
             <summary class="module-header">
                 <div class="module-info">
-                    <span class="module-title">MODULE 3: ETHICAL AI USAGE</span>
-                    <span class="module-desc">Extra description idk belhaoidlfjdskfig</span>
+                    <span class="module-title">
+                        MODULE 3: ETHICAL AI USAGE
+                    </span>
+                    <span class="module-desc">
+                        Examine AI bias, privacy, and safety while learning
+                        how to use artificial intelligence responsibly.
+                    </span>
                 </div>
                 <span class="arrow-icon">❯</span>
             </summary>
+
             <div class="module-content">
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module3.html?mod=3&les=0'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">READING ARTICLE [3.1-3.2]: BIAS & FAIRNESS</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            READING ARTICLE [3.1-3.2]: BIAS & FAIRNESS
+                        </span>
+                        <span class="sub-status" id="status-3-0">NOT STARTED</span>
                     </div>
                 </div>
-                <div class="sub-item-row">
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module3.html?mod=3&les=1'">
                     <span class="branch-arrow">↳</span>
                     <div class="sub-item">
-                        <span class="sub-title">MODULE 3 QUIZ [3.1-3.2]</span>
-                        <span class="sub-status">NOT STARTED</span>
+                        <span class="sub-title">
+                            MINI QUIZ [3.1-3.2]: ETHICS CHECK
+                        </span>
+                        <span class="sub-status" id="status-3-1">NOT STARTED</span>
                     </div>
                 </div>
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module3.html?mod=3&les=2'">
+                    <span class="branch-arrow">↳</span>
+                    <div class="sub-item">
+                        <span class="sub-title">
+                            READING ARTICLE [3.3-3.4]: PRIVACY & SAFETY
+                        </span>
+                        <span class="sub-status" id="status-3-2">NOT STARTED</span>
+                    </div>
+                </div>
+
+                <div class="sub-item-row"
+                    onclick="window.location.href='module3.html?mod=3&les=3'">
+                    <span class="branch-arrow">↳</span>
+                    <div class="sub-item">
+                        <span class="sub-title">
+                            MODULE 3 QUIZ [3.1-3.4]: FINAL ASSESSMENT
+                        </span>
+                        <span class="sub-status" id="status-3-3">NOT STARTED</span>
+                    </div>
+                </div>
+
             </div>
         </details>
+
     </div>
+
+    <script>
+        // Load saved progress from localStorage on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            let progress = {};
+
+            try {
+                progress = JSON.parse(
+                    localStorage.getItem('brainGainzProgress') || '{}'
+                );
+            } catch (error) {
+                console.error('Could not load saved progress:', error);
+            }
+
+            for (let mod = 1; mod <= 3; mod++) {
+                for (let les = 0; les < 4; les++) {
+                    const key = `${mod}-${les}`;
+                    const el = document.getElementById(`status-${key}`);
+
+                    if (el && progress[key]) {
+                        el.textContent = progress[key];
+                    }
+                }
+            }
+        });
+    </script>
+
 </body>
 </html>

@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2: Practical AI Tools and Techniques</title>
+    <link rel="stylesheet" href="lesson.css">
+</head>
+<body class="orange-theme">
+
+    <div id="topSection">
+        <h1 id="webText" onclick="window.location.href='index.html'">BRAINGAINZ.EDU</h1>
+        <button id="sourcesButton" class="topButton" type="button" onclick="window.location.href='sources.html'">REFERENCES</button>
+        <button id="loginButton" class="topButton" type="button" onclick="window.location.href='modules.html'">MODULES</button>
+    </div>
+
+    <div id="moduleBanner">
+        <h1 id="moduleMainTitle">MODULE 2:</h1>
+        <h2 id="moduleSubTitle">PRACTICAL AI TOOLS AND TECHNIQUES</h2>
+    </div>
+
+    <div id="mainWorkspace">
+
+        <div id="sidebar">
+            <div class="nav-card active" onclick="loadLesson(0)">
+                <div class="nav-title">READING ARTICLE [2.1-2.2]:</div>
+                <div class="nav-topic">PROMPT BASICS</div>
+                <div class="nav-status" id="status-0">NOT STARTED</div>
+            </div>
+
+            <div class="nav-card" onclick="loadLesson(1)">
+                <div class="nav-title">MINI QUIZ [2.1-2.2]:</div>
+                <div class="nav-topic">PROMPT PRACTICE</div>
+                <div class="nav-status" id="status-1">NOT STARTED</div>
+            </div>
+
+            <div class="nav-card" onclick="loadLesson(2)">
+                <div class="nav-title">READING ARTICLE [2.3-2.4]:</div>
+                <div class="nav-topic">ADVANCED TECHNIQUES</div>
+                <div class="nav-status" id="status-2">NOT STARTED</div>
+            </div>
+
+            <div class="nav-card" onclick="loadLesson(3)">
+                <div class="nav-title">MODULE 2 QUIZ [2.1-2.4]:</div>
+                <div class="nav-topic">FINAL ASSESSMENT</div>
+                <div class="nav-status" id="status-3">NOT STARTED</div>
+            </div>
+        </div>
+
+        <div id="contentArea">
+            <div id="contentHeader">
+                <h1 id="contentTitle">[ARTICLE NAME]</h1>
+                <span id="authorName">BY BRAINGAINZ TEAM</span>
+            </div>
+
+            <div id="contentBox">
+
+                <div id="articleView">
+                    <div id="articleScrollArea">
+                        <div id="articleImageBox">
+                            <span>Relevant image for article topic</span>
+                        </div>
+                        <p id="articleBody"></p>
+                    </div>
+                    <div id="scrollIndicator">⌄</div>
+                </div>
+
+                <div id="quizView" style="display: none;">
+                    <h2 id="questionHeader">Question 1:</h2>
+                    <p id="questionText"></p>
+
+                    <div id="optionsContainer"></div>
+
+                    <div id="quizFooter">
+                        <span id="questionProgress">q. 1/5</span>
+                        <button id="submitQuizBtn" onclick="submitAnswer()">Submit</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer id="bottomFooter">
+        <p>BRAINGAINZ.EDU • AI LITERACY & EDUCATION</p>
+    </footer>
+
+    <script src="lesson.js"></script>
+</body>
+</html>

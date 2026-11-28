@@ -110,6 +110,9 @@ h1, h2, h3, p, button, span {
 #cashBox {
     margin-bottom: 2.5vw;
 }
+#cashTitle{
+    font-size: 3vw;
+}
 
 .topRight {
     display: flex;
@@ -117,6 +120,7 @@ h1, h2, h3, p, button, span {
     align-items: center;
     width: 18vw;
     height: 6vw;
+    padding: 0 0.5vw;
     border: 0.4vw solid #3FB6F7;
     border-radius: 2vw;
     font-size: 2vw;
@@ -126,6 +130,8 @@ h1, h2, h3, p, button, span {
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
     -webkit-text-stroke: 0.15vw #3098F6;
     paint-order: stroke fill;
+    text-align: center;
+    white-space: nowrap;
 }
 
 #shopButton {
