@@ -162,7 +162,7 @@ body {
 /* Ribbon titles */
 .ribbon-content h2 {
     font-size: 4vw;
-    margin-bottom: 5vw;
+    margin-bottom: 6vw;
     line-height: 1.2;
 }
 
@@ -170,5 +170,7 @@ body {
 .ribbon-content p {
     font-size: 3vw;
     text-align: left;
-    margin-top: 5vw;
+    margin-top: 6vw;
+    margin-bottom: 0;
+    line-height: 1.05;
 }
