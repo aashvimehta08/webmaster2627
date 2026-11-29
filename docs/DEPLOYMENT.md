@@ -27,7 +27,7 @@ There are no servers or serverless functions of our own. The browser talks to Su
    (Alternative: paste `supabase/migrations/20261122000000_initial_schema.sql` into Dashboard → SQL Editor → Run.)
 3. **Authentication → Sign In / Providers → Email:**
    * Email provider: **enabled**
-   * **Confirm email: ON** (required)
+   * **Confirm email: OFF** (current choice). Students are signed in right after signing up and no verification email is sent, which avoids the email-sending limits. Trade-off: anyone can register with an address they don't own. To turn it back ON later, the code already handles it: students get "check your email" and must click the link. Turn it back on once custom SMTP is set up if you want verified emails.
    * Minimum password length: **8**. Password requirements: *letters and digits*.
    * Secure password change: ON
 4. **Authentication → URL Configuration:**
@@ -124,7 +124,7 @@ Items to review:
 ## 7. Production readiness checklist
 
 - [ ] Migration applied (`supabase db push`), and Dashboard → Advisors → Security shows no RLS warnings
-- [ ] Confirm email ON, password min length 8
+- [ ] Confirm email setting decided (currently OFF), password min length 8
 - [ ] Custom SMTP configured and a test email received
 - [ ] Site URL + Redirect URLs set to the production domain
 - [ ] Vercel env vars set, production deploy green
