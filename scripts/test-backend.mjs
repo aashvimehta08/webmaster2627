@@ -166,6 +166,18 @@ try {
       && stats.current_streak === 1 && stats.last_accessed.lesson_id === '1.3', `bad stats ${JSON.stringify(stats)}`);
     await other.auth.signOut({ scope: 'local' });   // matches signOut() in js/auth.js
   });
+  await test('   uncomplete_lesson reverts a reading and re-completing gives no extra XP', async () => {
+    ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'complete');
+    const un = ok(await a.rpc('uncomplete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0' }), 'uncomplete');
+    assert(un.status === 'in_progress', `status ${un.status}`);
+    const re = ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'recomplete');
+    assert(!re.first_completion && re.xp_awarded === 0, 'XP re-awarded after un-complete');
+    // Keep the Student A scenario numbers intact for the later tests.
+    ok(await admin.from('lesson_progress').delete().eq('user_id', userA.id).eq('module_id', 'module-9'), 'cleanup rows');
+    ok(await admin.from('user_stats').update({ total_xp: re.total_xp - 10 }).eq('user_id', userA.id), 'cleanup xp');
+    await new Promise((r) => setTimeout(r, 50));
+    ok(await a.rpc('save_progress', { p_module_id: 'module-1', p_lesson_id: '1.3' }), 'reopen 1.3');
+  });
   await test('   modules and badges are awarded once', async () => {
     const m1 = ok(await a.rpc('complete_module', { p_module_id: 'module-1', p_xp: 100 }), 'module');
     const m2 = ok(await a.rpc('complete_module', { p_module_id: 'module-1', p_xp: 100 }), 'module again');

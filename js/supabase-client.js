@@ -28,6 +28,8 @@ const FRIENDLY = {
   session_not_found: 'Your session has expired. Please log in again.',
   not_authenticated: 'Please log in to continue.',
   network_error: 'Could not reach the server. Check your internet connection.',
+  PGRST202: 'This feature is not available yet. Please try again later.',   // RPC missing in DB
+  PGRST301: 'Your session has expired. Please log in again.',                // bad/expired JWT
 };
 
 export function normalizeError(err) {

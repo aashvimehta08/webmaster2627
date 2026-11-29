@@ -71,6 +71,7 @@ export function openLesson(mod, les) {
  */
 export async function setStatus(mod, les, status, quiz) {
   const key = `${mod}-${les}`;
+  const previous = cache[key];
   if (status === 'NOT STARTED') delete cache[key];
   else cache[key] = status;
 
@@ -87,7 +88,13 @@ export async function setStatus(mod, les, status, quiz) {
     });
     result = { error: normalizeError(error) };
   }
-  if (result?.error) reportSaveError(result.error);
+  if (result?.error) {
+    // Roll back so the page matches what is actually saved.
+    if (previous === undefined) delete cache[key];
+    else cache[key] = previous;
+    window.dispatchEvent(new CustomEvent('progress-save-failed', { detail: { mod, les, previous } }));
+    reportSaveError(result.error);
+  }
   return result;
 }
 

@@ -252,6 +252,22 @@ function saveProgress(lessonIndex, status, quiz) {
     updateSidebarStatus(lessonIndex, status);
 }
 
+// If the database save fails, put the sidebar back to the saved value.
+window.addEventListener("progress-save-failed", (event) => {
+    const { mod, les, previous } = event.detail;
+
+    if (mod === moduleNumber) {
+        updateSidebarStatus(les, previous || "NOT STARTED");
+        const button = document.getElementById("completeReadingBtn");
+
+        if (button && les === currentLessonIndex) {
+            const isComplete = previous === "COMPLETE";
+            button.textContent = isComplete ? "✓ Completed" : "Mark as Complete";
+            button.classList.toggle("completed", isComplete);
+        }
+    }
+});
+
 function updateSidebarStatus(lessonIndex, status) {
     const sidebarStatus = document.getElementById(`status-${lessonIndex}`);
 
