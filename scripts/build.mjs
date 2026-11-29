@@ -57,7 +57,13 @@ export const SUPABASE_PUBLISHABLE_KEY = ${JSON.stringify(key)};
 writeFileSync(join(root, 'js', 'config.js'), configJs);
 
 // Copy public assets into dist/.
-const PUBLIC_EXT = new Set(['.html', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.pdf']);
+// Public file types copied from the project root. (.json is excluded on purpose:
+// package.json etc. must not be served. Put public data files in a folder instead.)
+const PUBLIC_EXT = new Set([
+  '.html', '.css', '.js', '.mjs',
+  '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif', '.ico',
+  '.pdf', '.mp3', '.wav', '.ogg', '.mp4', '.webm', '.woff', '.woff2', '.ttf',
+]);
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
 for (const name of readdirSync(root)) {

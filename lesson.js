@@ -236,23 +236,18 @@ let score = 0;
 
 // PROGRESS STORAGE
 
+// Progress is stored in the Supabase database via js/progress-bridge.js
+// (window.BrainGainzProgress), so it follows the student to any device.
+
 function getProgress() {
-    try {
-        return JSON.parse(localStorage.getItem("brainGainzProgress") || "{}");
-    } catch {
-        return {};
-    }
+    return window.BrainGainzProgress ? window.BrainGainzProgress.getAll() : {};
 }
 
-function saveProgress(lessonIndex, status) {
-    const progress = getProgress();
-
-    progress[`${moduleNumber}-${lessonIndex}`] = status;
-
-    localStorage.setItem(
-        "brainGainzProgress",
-        JSON.stringify(progress)
-    );
+// quiz (optional): { score, total } for quiz results.
+function saveProgress(lessonIndex, status, quiz) {
+    if (window.BrainGainzProgress) {
+        window.BrainGainzProgress.setStatus(moduleNumber, lessonIndex, status, quiz);
+    }
 
     updateSidebarStatus(lessonIndex, status);
 }
@@ -271,9 +266,8 @@ function loadProgress() {
     for (let i = 0; i < 4; i++) {
         const status = progress[`${moduleNumber}-${i}`];
 
-        if (status) {
-            updateSidebarStatus(i, status);
-        }
+        // Lessons with no saved progress show NOT STARTED.
+        updateSidebarStatus(i, status || "NOT STARTED");
     }
 }
 
@@ -286,6 +280,11 @@ function loadLesson(index) {
 
     currentLessonIndex = index;
     const lesson = lessons[index];
+
+    // Remember the last lesson opened (for "Continue Learning").
+    if (window.BrainGainzProgress) {
+        window.BrainGainzProgress.openLesson(moduleNumber, index);
+    }
 
     document.querySelectorAll(".nav-card").forEach((card, i) => {
         card.classList.toggle("active", i === index);
@@ -447,7 +446,10 @@ function submitAnswer() {
         const result =
             `${score}/${lesson.questions.length} (${percent}%) - COMPLETE`;
 
-        saveProgress(currentLessonIndex, result);
+        saveProgress(currentLessonIndex, result, {
+            score: score,
+            total: lesson.questions.length
+        });
 
         document.getElementById("questionHeader").textContent =
             "Quiz Complete!";
@@ -466,7 +468,12 @@ function submitAnswer() {
 
 // INITIALIZE PAGE
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+    // Wait for the student's saved progress to load from the database.
+    if (window.BrainGainzProgress) {
+        await window.BrainGainzProgress.ready;
+    }
+
     loadProgress();
 
     const startingLesson = Number(params.get("les")) || 0;

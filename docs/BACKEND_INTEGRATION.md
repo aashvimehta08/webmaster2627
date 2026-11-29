@@ -24,6 +24,15 @@ Your HTML page
 * **You define the module and lesson ids.** The backend accepts any id made of letters, digits, `.`, `_`, `:` or `-` (max 64 chars), e.g. `module-1` / `1.1`, `module-1` / `quiz-1.1`. **Pick ids once and never rename them**, because saved progress is keyed by them.
 * **Quizzes are lessons too.** Store a quiz as a lesson with its own id (e.g. `quiz-1.1`) and use `saveQuizAttempt()`.
 
+## 1b. How the current lesson pages are connected
+
+`module1–3.html`, `lesson.js` and `modules.html` already save to the database through **`js/progress-bridge.js`**:
+
+* Each page loads the bridge with `<script type="module" src="js/progress-bridge.js"></script>`. **The bridge also requires login**, so keep that tag on any page that needs an account.
+* `lesson.js` calls `window.BrainGainzProgress.setStatus(mod, les, status, quiz?)` and `getAll()`. These keep the same status text as before (`"COMPLETE"`, `"4/5 (80%) - COMPLETE"`), but the data lives in Supabase, **not `localStorage`**, so it follows the student to any device.
+* Database ids: module `module-<mod>`, lesson `lesson-<les>`. These match the `?mod=1&les=0` URLs. **Don't renumber existing lessons**, or saved progress will point at the wrong lesson.
+* **Before editing these files, `git pull` first.** Editing an old copy will undo the login and progress wiring.
+
 ## 2. Using the functions on a page
 
 Every function is `async` and returns `{ data, error }`:
@@ -80,7 +89,7 @@ Ends the session on this device, and the server revokes it. Other devices stay l
 ```js
 document.getElementById('logout').onclick = async () => {
   await signOut();
-  window.location.href = 'home.html';
+  window.location.href = 'index.html';
 };
 ```
 

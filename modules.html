@@ -261,30 +261,22 @@
       </div>
     </footer>
 
-    <script>
-        // Load saved progress from localStorage on page load
-        window.addEventListener('DOMContentLoaded', () => {
-            let progress = {};
+    <script type="module">
+        // Requires login, then shows this student's saved progress from the database.
+        import { ready } from './js/progress-bridge.js';
 
-            try {
-                progress = JSON.parse(
-                    localStorage.getItem('brainGainzProgress') || '{}'
-                );
-            } catch (error) {
-                console.error('Could not load saved progress:', error);
-            }
+        const progress = await ready;
 
-            for (let mod = 1; mod <= 3; mod++) {
-                for (let les = 0; les < 4; les++) {
-                    const key = `${mod}-${les}`;
-                    const el = document.getElementById(`status-${key}`);
+        for (let mod = 1; mod <= 3; mod++) {
+            for (let les = 0; les < 4; les++) {
+                const key = `${mod}-${les}`;
+                const el = document.getElementById(`status-${key}`);
 
-                    if (el && progress[key]) {
-                        el.textContent = progress[key];
-                    }
+                if (el) {
+                    el.textContent = progress[key] || 'NOT STARTED';
                 }
             }
-        });
+        }
     </script>
 
 </body>

@@ -10,7 +10,7 @@ AI learning portal for grades 9–12. Static HTML/CSS site + Supabase (auth & da
 ```bash
 cp .env.example .env   # fill in SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY
 npm install
-npm run dev            # http://localhost:3000/home.html
+npm run dev            # http://localhost:3000/index.html
 npm run test:backend   # end-to-end backend tests (needs SUPABASE_SECRET_KEY in .env)
 ```
 
