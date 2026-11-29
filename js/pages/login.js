@@ -85,9 +85,13 @@ $('signupForm').addEventListener('submit', async (e) => {
   }));
   if (error) return show(msg, error.message, 'error');
   $('signupForm').reset();
-  show(msg, data.needsEmailVerification
-    ? 'Almost done! Check your email and click the verification link, then log in above.'
-    : 'Account created! You can log in above.', 'success');
+  if (data.needsEmailVerification) {
+    show(msg, 'Almost done! Check your email and click the verification link, then log in above.', 'success');
+  } else {
+    // Email confirmation is turned off in Supabase: the student is already signed in.
+    show(msg, 'Account created! Taking you to your modules…', 'success');
+    window.location.href = nextPage();
+  }
 });
 
 // ---- Log out ----

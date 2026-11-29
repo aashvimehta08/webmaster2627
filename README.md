@@ -12,6 +12,7 @@ cp .env.example .env   # fill in SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY
 npm install
 npm run dev            # http://localhost:3000/index.html
 npm run test:backend   # end-to-end backend tests (needs SUPABASE_SECRET_KEY in .env)
+npm run test:backend:email  # also tests signup/reset emails (uses email quota)
 ```
 
 Layout: `*.html` / `*.css` pages · `js/` backend client (`auth.js`, `progress.js`) · `supabase/migrations/` database schema · `scripts/` build + tests.

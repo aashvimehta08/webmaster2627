@@ -32,7 +32,15 @@ function browser(storage = new Map()) {
   });
 }
 
-let passed = 0, failed = 0;
+// Tests that make Supabase SEND an email are opt-in: on the built-in sender (2 emails/hour)
+// every run would use up the quota real students need. Run with RUN_EMAIL_TESTS=1 to include them.
+const EMAIL_TESTS = process.env.RUN_EMAIL_TESTS === '1';
+
+let passed = 0, failed = 0, skipped = 0;
+function skip(name, why) {
+  skipped++;
+  console.log(`  - ${name} (skipped: ${why})`);
+}
 async function test(name, fn) {
   try {
     await fn();
@@ -74,12 +82,21 @@ try {
   // ---------- 1-2. Registration ----------
   console.log('Registration');
   let signupUserId;
-  await test('1. signUp creates an account (unconfirmed, email verification required)', async () => {
+  // Whether Supabase requires email confirmation (Auth → Email → "Confirm email").
+  const settings = await (await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: PUBLIC_KEY } })).json();
+  const confirmRequired = !settings.mailer_autoconfirm;
+  console.log(`  (email confirmation is ${confirmRequired ? 'ON' : 'OFF'} in Supabase)`);
+  const signupSendsEmail = confirmRequired;
+  if (signupSendsEmail && !EMAIL_TESTS) {
+    skip('1-2. signUp via email verification', 'sends an email; set RUN_EMAIL_TESTS=1');
+  } else {
+  await test('1. signUp creates an account', async () => {
     const data = ok(await browser().auth.signUp({
       email: emailSignup, password: PASSWORD, options: { data: { display_name: '  Signup Tester  ' } },
     }), 'signUp');
     assert(data.user?.id, 'no user returned');
-    assert(!data.session, 'session returned — email confirmation appears to be DISABLED in Supabase Auth settings');
+    assert(confirmRequired ? !data.session : !!data.session,
+      confirmRequired ? 'session returned although confirmation is required' : 'no session although confirmation is off');
     signupUserId = data.user.id;
     createdIds.push(signupUserId);
   });
@@ -90,12 +107,19 @@ try {
     assert(profile.display_name === 'Signup Tester', `display_name not trimmed: "${profile.display_name}"`);
     ok(await admin.from('user_stats').select('*').eq('user_id', signupUserId).single(), 'user_stats');
   });
-  await test('   unverified account cannot log in', async () => {
+  await test(confirmRequired ? '   unverified account cannot log in' : '   new account can log in immediately', async () => {
     const { error } = await browser().auth.signInWithPassword({ email: emailSignup, password: PASSWORD });
-    assert(error?.code === 'email_not_confirmed', `expected email_not_confirmed, got ${error?.code}`);
+    if (confirmRequired) assert(error?.code === 'email_not_confirmed', `expected email_not_confirmed, got ${error?.code}`);
+    else assert(!error, `login failed: ${error?.code}`);
   });
+  }
 
-  const userA = await makeConfirmedUser(emailA, 'Student A');
+  const userA = await makeConfirmedUser(emailA, '  Student A  ');
+  await test('2b. signup trigger creates profile (trimmed name) + stats rows', async () => {
+    const profile = ok(await admin.from('profiles').select('display_name').eq('id', userA.id).single(), 'profile');
+    assert(profile.display_name === 'Student A', `display_name not trimmed: "${profile.display_name}"`);
+    ok(await admin.from('user_stats').select('user_id').eq('user_id', userA.id).single(), 'user_stats');
+  });
   const userB = await makeConfirmedUser(emailB, 'Student B');
 
   // ---------- 3-7. Login / logout / sessions ----------
@@ -115,7 +139,8 @@ try {
     const { user } = ok(await refreshed.auth.getUser(), 'getUser');
     assert(user.id === userA.id, 'session not restored');
   });
-  await test('6. password recovery email request is accepted', async () => {
+  if (!EMAIL_TESTS) skip('6. password recovery email', 'sends an email; set RUN_EMAIL_TESTS=1');
+  else await test('6. password recovery email request is accepted', async () => {
     ok(await browser().auth.resetPasswordForEmail(emailA, { redirectTo: 'http://localhost:3000/reset-password.html' }),
       'resetPasswordForEmail');
   });
@@ -167,21 +192,25 @@ try {
     await other.auth.signOut({ scope: 'local' });   // matches signOut() in js/auth.js
   });
   await test('   uncomplete_lesson reverts a reading and re-completing gives no extra XP', async () => {
-    ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'complete');
-    const un = ok(await a.rpc('uncomplete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0' }), 'uncomplete');
-    assert(un.status === 'in_progress', `status ${un.status}`);
-    const re = ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'recomplete');
-    assert(!re.first_completion && re.xp_awarded === 0, 'XP re-awarded after un-complete');
-    // Keep the Student A scenario numbers intact for the later tests.
-    ok(await admin.from('lesson_progress').delete().eq('user_id', userA.id).eq('module_id', 'module-9'), 'cleanup rows');
-    ok(await admin.from('user_stats').update({ total_xp: re.total_xp - 10 }).eq('user_id', userA.id), 'cleanup xp');
-    await new Promise((r) => setTimeout(r, 50));
-    ok(await a.rpc('save_progress', { p_module_id: 'module-1', p_lesson_id: '1.3' }), 'reopen 1.3');
+    const first = ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'complete');
+    try {
+      const un = ok(await a.rpc('uncomplete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0' }), 'uncomplete');
+      assert(un.status === 'in_progress', `status ${un.status}`);
+      const re = ok(await a.rpc('complete_lesson', { p_module_id: 'module-9', p_lesson_id: 'lesson-0', p_xp: 10 }), 'recomplete');
+      assert(!re.first_completion && re.xp_awarded === 0, 'XP re-awarded after un-complete');
+    } finally {
+      // Undo this test's side effects so later tests see the Student A scenario unchanged.
+      await admin.from('lesson_progress').delete().eq('user_id', userA.id).eq('module_id', 'module-9');
+      await admin.from('user_stats').update({ total_xp: first.total_xp - 10 }).eq('user_id', userA.id);
+      await new Promise((r) => setTimeout(r, 50));
+      await a.rpc('save_progress', { p_module_id: 'module-1', p_lesson_id: '1.3' });
+    }
   });
   await test('   modules and badges are awarded once', async () => {
     const m1 = ok(await a.rpc('complete_module', { p_module_id: 'module-1', p_xp: 100 }), 'module');
     const m2 = ok(await a.rpc('complete_module', { p_module_id: 'module-1', p_xp: 100 }), 'module again');
-    assert(m1.first_completion && !m2.first_completion && m2.total_xp === 175, 'module XP wrong');
+    assert(m1.first_completion && m1.xp_awarded === 100 && !m2.first_completion && m2.xp_awarded === 0
+      && m2.total_xp === m1.total_xp, `module XP wrong: ${JSON.stringify([m1, m2])}`);
     ok(await a.rpc('award_badge', { p_badge_id: 'first-lesson' }), 'badge');
     const badges = ok(await a.rpc('award_badge', { p_badge_id: 'first-lesson' }), 'badge again');
     assert(badges.length === 1, 'duplicate badge');
@@ -267,6 +296,6 @@ try {
   });
 } finally {
   for (const id of createdIds) await admin.auth.admin.deleteUser(id).catch(() => {});
-  console.log(`\n${passed} passed, ${failed} failed (test users cleaned up)\n`);
+  console.log(`\n${passed} passed, ${failed} failed, ${skipped} skipped (test users cleaned up)\n`);
   process.exit(failed ? 1 : 0);
 }
