@@ -13,6 +13,7 @@ npm install
 npm run dev            # http://localhost:3000/index.html
 npm run test:backend   # end-to-end backend tests (needs SUPABASE_SECRET_KEY in .env)
 npm run test:backend:email  # also tests signup/reset emails (uses email quota)
+npm run reset-password -- <username> <new-password>  # admin: reset a student's password
 ```
 
 Layout: `*.html` / `*.css` pages · `js/` backend client (`auth.js`, `progress.js`) · `supabase/migrations/` database schema · `scripts/` build + tests.

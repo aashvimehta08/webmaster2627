@@ -58,29 +58,37 @@ Every function is `async` and returns `{ data, error }`:
 
 `login.html` and `reset-password.html` are already wired up. You only need these functions if you build other pages (a header with a Log out button, a profile page, etc.).
 
-### `signUp({ email, password, confirmPassword, displayName })`
-Creates an account and emails a verification link. The student can't log in until they click it.
+### Usernames instead of emails
+Students sign up and log in with a **username**; no email is needed. Behind the scenes, `alex` is stored in Supabase Auth as `alex@users.braingainz.invalid`, a reserved domain that can never receive mail. Students never see this address. Email accounts still work: anything containing `@` is treated as an email.
+
+* Usernames: 3–20 characters, letters/numbers/`.`/`_`/`-`, case-insensitive (`Alex` = `alex`), unique.
+* Use `displayIdentifier(user)` to show who is logged in. It returns the username, or the email for email accounts.
+* **Forgot password doesn't work for username accounts** (there's no inbox). An admin runs `npm run reset-password -- <username> <new-password>` from the repo.
+* Supabase **"Confirm email" must stay OFF** while username accounts exist, because they can't click a verification link.
+
+### `signUp({ username, password, confirmPassword, displayName? })`
+Creates an account and signs the student in. `displayName` defaults to the username.
 
 | | |
 |---|---|
-| Parameters | `email` (string), `password` (8–72 chars, at least one letter and one number), `confirmPassword` (must match), `displayName` (1–50 chars) |
-| Returns | `data: { needsEmailVerification: true }` |
-| Errors | `invalid_email`, `invalid_display_name`, `weak_password`, `password_mismatch`, `over_email_send_rate_limit` |
+| Parameters | `username` (or `email`), `password` (8–72 chars, at least one letter and one number), `confirmPassword` (must match), optional `displayName` (1–50 chars) |
+| Returns | `data: { needsEmailVerification: false }`. The student is now signed in. |
+| Errors | `invalid_username`, `username_taken`, `invalid_email`, `weak_password`, `password_mismatch`, `confirmation_required` (Confirm email was turned back on) |
 | Auth required | No |
 
-For privacy, signing up with an email that's already registered looks like a success (Supabase doesn't reveal which emails have accounts). That person gets no new account.
-
 ```js
-const { data, error } = await signUp({ email, password, confirmPassword, displayName });
+const { error } = await signUp({ username, password, confirmPassword });
 if (error) showError(error.message);
-else showMessage('Check your email to verify your account!');
+else window.location.href = 'modules.html';
 ```
 
-### `signIn({ email, password })`
+### `signIn({ username, password })`
+`username` may be a username **or** an email.
+
 | | |
 |---|---|
 | Returns | `data: { user, session }`. The session is saved automatically and survives reloads and browser restarts. |
-| Errors | `invalid_credentials` (wrong email or password), `email_not_confirmed` (offer `resendVerification(email)`), `over_request_rate_limit` |
+| Errors | `invalid_credentials` ("Incorrect username/email or password."), `invalid_username`, `email_not_confirmed`, `over_request_rate_limit` |
 | Auth required | No |
 
 ### `signOut({ everywhere }?)`
@@ -109,8 +117,8 @@ Like `getSession()`, but asks the server, so it also detects deleted or expired 
 ### `requireAuth(loginPage = 'login.html')`
 Put this at the top of every page that needs an account. It returns the user, or redirects to the login page and returns `null`. After login, the student is sent back to the page they came from.
 
-### `resetPassword(email)`
-Sends a "reset your password" email. The link opens `reset-password.html`, which is already built. Always returns `data: { sent: true }` for valid emails, to avoid revealing which emails have accounts.
+### `resetPassword(usernameOrEmail)`
+For **email** accounts, sends a "reset your password" email. For **username** accounts it returns error `username_no_email` (the student should ask an admin; see above). The link opens `reset-password.html`, which is already built. Always returns `data: { sent: true }` for valid emails, to avoid revealing which emails have accounts.
 
 ### Also available
 | Function | Purpose |
@@ -118,7 +126,7 @@ Sends a "reset your password" email. The link opens `reset-password.html`, which
 | `updatePassword(newPassword, confirmPassword)` | Change the password while logged in (used by `reset-password.html`) |
 | `resendVerification(email)` | Re-send the verification email |
 | `onAuthChange((event, session) => …)` | React to `SIGNED_IN` / `SIGNED_OUT` etc. Returns an unsubscribe function |
-| `getProfile()` | `data: { id, email, display_name, created_at, last_active_at }` |
+| `getProfile()` | `data: { id, username, email, display_name, created_at, last_active_at }`. `username` is set for username accounts, `email` for email accounts |
 | `updateDisplayName(name)` | Rename (1–50 chars) |
 | `deleteAccount()` | Permanently deletes the account and all progress. Ask for confirmation first! |
 
@@ -286,7 +294,8 @@ Email is **not** copied here. Read it from `getSession().data.user.email`.
 | `not_authenticated` | Not logged in or session expired → send to `login.html` |
 | `invalid_credentials` | Wrong email/password |
 | `email_not_confirmed` | Hasn't clicked the verification link |
-| `invalid_email`, `weak_password`, `password_mismatch`, `invalid_display_name` | Form validation |
+| `invalid_username`, `username_taken`, `invalid_email`, `weak_password`, `password_mismatch`, `invalid_display_name` | Form validation |
+| `username_no_email` | Username accounts can't reset by email |
 | `invalid_module_id`, `invalid_lesson_id`, `invalid_badge_id` | Bad id format |
 | `invalid_xp`, `invalid_score`, `invalid_progress_percent` | Out-of-range numbers |
 | `over_email_send_rate_limit`, `over_request_rate_limit` | Too many attempts; wait and retry |

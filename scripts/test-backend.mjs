@@ -114,6 +114,18 @@ try {
   });
   }
 
+  if (confirmRequired) {
+    skip('1c. username sign-up', 'needs "Confirm email" OFF in Supabase');
+  } else {
+    await test('1c. username account: sign up and log in with a placeholder address', async () => {
+      const uEmail = `t${run}@users.braingainz.invalid`;
+      const data = ok(await browser().auth.signUp({ email: uEmail, password: PASSWORD, options: { data: { display_name: `t${run}` } } }), 'signUp');
+      createdIds.push(data.user.id);
+      assert(data.session, 'no session for username account');
+      ok(await browser().auth.signInWithPassword({ email: uEmail, password: PASSWORD }), 'signIn');
+    });
+  }
+
   const userA = await makeConfirmedUser(emailA, '  Student A  ');
   await test('2b. signup trigger creates profile (trimmed name) + stats rows', async () => {
     const profile = ok(await admin.from('profiles').select('display_name').eq('id', userA.id).single(), 'profile');

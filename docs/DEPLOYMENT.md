@@ -27,7 +27,7 @@ There are no servers or serverless functions of our own. The browser talks to Su
    (Alternative: paste `supabase/migrations/20261122000000_initial_schema.sql` into Dashboard → SQL Editor → Run.)
 3. **Authentication → Sign In / Providers → Email:**
    * Email provider: **enabled**
-   * **Confirm email: OFF** (current choice). Students are signed in right after signing up and no verification email is sent, which avoids the email-sending limits. Trade-off: anyone can register with an address they don't own. To turn it back ON later, the code already handles it: students get "check your email" and must click the link. Turn it back on once custom SMTP is set up if you want verified emails.
+   * **Confirm email: OFF (required).** Students sign up with a **username**, which is stored as a placeholder address on the reserved `.invalid` domain and can never receive email. **Do not turn Confirm email back on**: username sign-ups would fail, because nobody can click the link. Password resets for username accounts are done by an admin: `npm run reset-password -- <username> <new-password>`.
    * Minimum password length: **8**. Password requirements: *letters and digits*.
    * Secure password change: ON
 4. **Authentication → URL Configuration:**
@@ -109,7 +109,7 @@ Vercel's Terms limit Hobby to **"personal or non-commercial use."** Their Fair U
 
 > This is **not** legal advice, and nothing here certifies compliance. Have a teacher or administrator (and, if the school operates the site, the district's privacy or IT office) review it.
 
-What we collect: **email, display name, password (hashed by Supabase, never visible to us), learning progress, and timestamps.** Supabase Auth also records IP addresses and user agents in its auth logs. We don't collect real names, birthdays, phone numbers, locations or school names.
+What we collect: **a username (an email only if a student chooses to use one), display name, password (hashed by Supabase, never visible to us), learning progress, and timestamps.** Supabase Auth also records IP addresses and user agents in its auth logs. We don't collect real names, birthdays, phone numbers, locations or school names.
 
 Items to review:
 1. **COPPA (US, under 13):** grades 9–12 are typically 14–18, but some 9th graders are 13. If anyone under 13 could sign up, COPPA (parental consent) applies. Consider an "I am 13 or older" checkbox on signup, or restricting signups.
@@ -124,7 +124,7 @@ Items to review:
 ## 7. Production readiness checklist
 
 - [ ] Migration applied (`supabase db push`), and Dashboard → Advisors → Security shows no RLS warnings
-- [ ] Confirm email setting decided (currently OFF), password min length 8
+- [ ] Confirm email OFF (required for username accounts), password min length 8
 - [ ] Custom SMTP configured and a test email received
 - [ ] Site URL + Redirect URLs set to the production domain
 - [ ] Vercel env vars set, production deploy green

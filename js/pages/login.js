@@ -1,5 +1,5 @@
 // Connects login.html to the auth API. No visual changes beyond status messages.
-import { signIn, signUp, signOut, getSession, resetPassword, resendVerification, onAuthChange } from '../auth.js';
+import { signIn, signUp, signOut, getSession, resetPassword, resendVerification, onAuthChange, displayIdentifier } from '../auth.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -23,7 +23,7 @@ async function renderSignedIn() {
   const { data } = await getSession();
   const panel = $('signedInPanel');
   if (data.user) {
-    $('signedInEmail').textContent = data.user.email;
+    $('signedInEmail').textContent = displayIdentifier(data.user);
     panel.hidden = false;
   } else {
     panel.hidden = true;
@@ -37,7 +37,7 @@ $('loginForm').addEventListener('submit', async (e) => {
   const button = e.submitter || $('loginForm').querySelector('button[type=submit]');
   show(msg, 'Logging in…');
   const email = $('loginEmail').value;
-  const { error } = await busy(button, () => signIn({ email, password: $('loginPassword').value }));
+  const { error } = await busy(button, () => signIn({ username: email, password: $('loginPassword').value }));
   if (error) {
     show(msg, error.message, 'error');
     if (error.code === 'email_not_confirmed') {
@@ -57,12 +57,12 @@ $('loginForm').addEventListener('submit', async (e) => {
   window.location.href = nextPage();
 });
 
-// ---- Forgot password (uses the email typed in the login box) ----
+// ---- Forgot password (uses the email typed in the login box; username accounts get told to ask a teacher) ----
 $('forgotPasswordButton').addEventListener('click', async (e) => {
   const msg = $('loginMessage');
   const email = $('loginEmail').value.trim();
   if (!email) {
-    show(msg, 'Type your email in the box above, then click "Forgot password?" again.', 'error');
+    show(msg, 'Type your username or email in the box above, then click "Forgot password?" again.', 'error');
     $('loginEmail').focus();
     return;
   }
@@ -78,8 +78,7 @@ $('signupForm').addEventListener('submit', async (e) => {
   const button = e.submitter || $('signupForm').querySelector('button[type=submit]');
   show(msg, 'Creating your account…');
   const { data, error } = await busy(button, () => signUp({
-    displayName: $('signupName').value,
-    email: $('signupEmail').value,
+    username: $('signupUsername').value,
     password: $('signupPassword').value,
     confirmPassword: $('signupConfirmPassword').value,
   }));

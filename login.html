@@ -28,12 +28,13 @@
             <button id="logoutButton" type="button" class="linkButton">Log out</button>
         </p>
         <form id="loginForm" class="formSection" novalidate>
-            <label for="loginEmail">Email:</label>
+            <label for="loginEmail">Username or email:</label>
             <input
-                type="email"
+                type="text"
                 id="loginEmail"
-                autocomplete="email"
-                placeholder="example@email.com"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
                 required
             >
             <label for="loginPassword">Password:</label>
@@ -57,23 +58,18 @@
             <span></span>
         </div>
         <form id="signupForm" class="formSection" novalidate>
-            <label for="signupName">Display name:</label>
+            <label for="signupUsername">Username:</label>
             <input
                 type="text"
-                id="signupName"
-                autocomplete="nickname"
-                maxlength="50"
-                placeholder="What should we call you?"
+                id="signupUsername"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="20"
+                aria-describedby="usernameHint"
                 required
             >
-            <label for="signupEmail">Email:</label>
-            <input
-                type="email"
-                id="signupEmail"
-                autocomplete="email"
-                placeholder="example@email.com"
-                required
-            >
+            <p id="usernameHint" class="formHint">3–20 characters: letters, numbers, dots, dashes or underscores.</p>
             <label for="signupPassword">Password:</label>
             <input
                 type="password"

@@ -8,7 +8,8 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && npx --yes serve@14.2.4 dist -l 3000",
     "test:backend": "node --env-file=.env scripts/test-backend.mjs",
-    "test:backend:email": "RUN_EMAIL_TESTS=1 node --env-file=.env scripts/test-backend.mjs"
+    "test:backend:email": "RUN_EMAIL_TESTS=1 node --env-file=.env scripts/test-backend.mjs",
+    "reset-password": "node --env-file=.env scripts/reset-password.mjs"
   },
   "engines": {
     "node": ">=20"
