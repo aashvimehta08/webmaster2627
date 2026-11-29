@@ -1,6 +1,6 @@
-// Admin tool: set a new password for a student (needed for username accounts,
-// which have no email to receive a reset link).
-//   npm run reset-password -- <username-or-email> <new-password>
+// Admin tool: set a new password for a student who forgot theirs
+// (accounts are username-only, so there is no email reset).
+//   npm run reset-password -- "<username>" <new-password>
 // Uses SUPABASE_SECRET_KEY from your local .env. Run it only on your own computer.
 import { createClient } from '@supabase/supabase-js';
 
@@ -8,7 +8,7 @@ const USERNAME_DOMAIN = 'users.braingainz.invalid'; // keep in sync with js/auth
 const [identifier, newPassword] = process.argv.slice(2);
 
 if (!identifier || !newPassword) {
-  console.error('Usage: npm run reset-password -- <username-or-email> <new-password>');
+  console.error('Usage: npm run reset-password -- "<username>" <new-password>');
   process.exit(1);
 }
 if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
@@ -19,8 +19,7 @@ if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(new
 // Same username encoding as js/auth.js (keep in sync).
 const encodeUsername = (u) => 'u' + Array.from(new TextEncoder().encode(
   u.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()), (b) => b.toString(16).padStart(2, '0')).join('');
-const raw = identifier.trim();
-const email = raw.includes('@') ? raw.toLowerCase() : `${encodeUsername(raw)}@${USERNAME_DOMAIN}`;
+const email = `${encodeUsername(identifier)}@${USERNAME_DOMAIN}`;
 const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

@@ -23,15 +23,15 @@
 
     <div class="formContainer">
         <p id="signedInPanel" class="formMessage" hidden>
-            Logged in as <strong id="signedInEmail"></strong>.
+            Logged in as <strong id="signedInName"></strong>.
             <a href="modules.html" class="linkButton">Go to modules</a> ·
             <button id="logoutButton" type="button" class="linkButton">Log out</button>
         </p>
         <form id="loginForm" class="formSection" novalidate>
-            <label for="loginEmail">Username or email:</label>
+            <label for="loginUsername">Username:</label>
             <input
                 type="text"
-                id="loginEmail"
+                id="loginUsername"
                 autocomplete="username"
                 autocapitalize="none"
                 spellcheck="false"
@@ -68,7 +68,7 @@
                 aria-describedby="usernameHint"
                 required
             >
-            <p id="usernameHint" class="formHint">3–30 characters. Anything except "@". Not case-sensitive.</p>
+            <p id="usernameHint" class="formHint">3–30 characters. Not case-sensitive.</p>
             <label for="signupPassword">Password:</label>
             <input
                 type="password"

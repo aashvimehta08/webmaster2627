@@ -1,21 +1,20 @@
-// Authentication API for the frontend.
+// Authentication API for the frontend. Students use a USERNAME + password only.
 // Every function returns { data, error }. `error` is null on success, otherwise
 // { code, message } where `message` is safe to show to students.
 import { supabase, normalizeError, makeError } from './supabase-client.js';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-// Username accounts: Supabase Auth needs an email, so a username is stored as a
+// Supabase Auth needs an email for every account, so each username is stored as a
 // placeholder address on the reserved ".invalid" domain (it can never receive mail).
 // Students only ever see and type their username.
 export const USERNAME_DOMAIN = 'users.braingainz.invalid';
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 30;
 
-// Usernames may contain anything except "@" (spaces, symbols, any language).
-// They're case-insensitive: trimmed, inner spaces collapsed, lower-cased, then
-// hex-encoded so the placeholder address is always valid: "Aashvi M" -> "u6161736876692...@users.braingainz.invalid".
+// Usernames may contain anything (spaces, symbols, any language). They're
+// case-insensitive: trimmed, inner spaces collapsed, lower-cased, then hex-encoded so
+// the placeholder address is always valid: "Aashvi M" -> "u6161...@users.braingainz.invalid".
 function normalizeUsername(value) {
   return (value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -29,37 +28,22 @@ function decodeUsername(localPart) {
 }
 
 /**
- * Turns what the student typed (username OR email) into the address Supabase uses.
- * @returns {{ email, isUsername } | { error }}
+ * Turns a username into the placeholder address Supabase uses.
+ * @returns {{ email, username } | { error }}
  */
-export function resolveIdentifier(identifier) {
-  const raw = (identifier || '').trim();
-  if (raw.includes('@')) {
-    const value = raw.toLowerCase();
-    if (!EMAIL_RE.test(value) || value.endsWith('@' + USERNAME_DOMAIN)) {
-      return { error: makeError('invalid_email',
-        'That isn\'t a valid email. Usernames can be anything except they can\'t contain "@".') };
-    }
-    return { email: value, isUsername: false };
-  }
-  const name = normalizeUsername(raw);
+export function resolveUsername(input) {
+  const name = normalizeUsername(input);
   const length = Array.from(name).length;
   if (length < USERNAME_MIN || length > USERNAME_MAX || new TextEncoder().encode(name).length > 30) {
     return { error: makeError('invalid_username', `Usernames must be ${USERNAME_MIN}–${USERNAME_MAX} characters long.`) };
   }
-  return { email: `${encodeUsername(name)}@${USERNAME_DOMAIN}`, isUsername: true, username: name };
+  return { email: `${encodeUsername(name)}@${USERNAME_DOMAIN}`, username: name };
 }
 
-/** What to show for a signed-in user: their username, or their email for email accounts. */
+/** The name to show for a signed-in student (their username, with the capitals they typed). */
 export function displayIdentifier(user) {
   if (!user?.email) return '';
-  if (!user.email.endsWith('@' + USERNAME_DOMAIN)) return user.email;
   return user.user_metadata?.display_name || decodeUsername(user.email.split('@')[0]);
-}
-
-// Absolute URL of a page on this site (works locally and on Vercel).
-function pageUrl(path) {
-  return new URL(path, window.location.origin + '/').toString();
 }
 
 function validatePassword(password, confirmPassword) {
@@ -77,17 +61,15 @@ function validatePassword(password, confirmPassword) {
 }
 
 /**
- * Create an account with a username (or an email). `displayName` is optional and
- * defaults to the username. If email confirmation is ON in Supabase, email accounts
- * must click a verification link first (username accounts require it to be OFF).
- * @returns {{ data: { needsEmailVerification: boolean } | null, error }}
+ * Create an account and sign the student in. `displayName` defaults to the
+ * username as typed. Requires "Confirm email" to be OFF in Supabase.
+ * @returns {{ data: { user, session } | null, error }}
  */
-export async function signUp({ username, email, password, confirmPassword, displayName }) {
-  const id = resolveIdentifier(username ?? email);
+export async function signUp({ username, password, confirmPassword, displayName }) {
+  const id = resolveUsername(username);
   if (id.error) return { data: null, error: id.error };
-  // Display name keeps the capitals the student typed ("Aashvi M"); the login itself is case-insensitive.
-  displayName = (displayName || '').trim() || (id.isUsername ? (username ?? email).trim().replace(/\s+/g, ' ') : '');
-
+  // Display name keeps the capitals the student typed ("Aashvi M"); login is case-insensitive.
+  displayName = (displayName || '').trim() || (username || '').trim().replace(/\s+/g, ' ');
   if (displayName.length < 1 || displayName.length > 50) {
     return { data: null, error: makeError('invalid_display_name', 'Display name must be 1–50 characters.') };
   }
@@ -97,39 +79,33 @@ export async function signUp({ username, email, password, confirmPassword, displ
   const { data, error } = await supabase.auth.signUp({
     email: id.email,
     password,
-    options: {
-      data: { display_name: displayName },
-      emailRedirectTo: pageUrl('login.html?verified=1'),
-    },
+    options: { data: { display_name: displayName } },
   });
   if (error) {
     const e = normalizeError(error);
-    if (id.isUsername && (e.code === 'user_already_exists' || e.code === 'email_exists')) {
+    if (e.code === 'user_already_exists' || e.code === 'email_exists') {
       return { data: null, error: makeError('username_taken', 'That username is already taken. Try another one.') };
     }
     return { data: null, error: e };
   }
-  if (id.isUsername && !data.session) {
-    // Username accounts can't click an email link, so confirmation must be OFF.
+  if (!data.session) {
+    // Only happens if "Confirm email" was switched back ON in Supabase.
     return { data: null, error: makeError('confirmation_required',
-      'Sign-up with a username is not available right now. Please tell your teacher.') };
+      'Sign-up is not available right now. Please tell your teacher.') };
   }
-
-  // With email confirmation on, no session is returned until the link is clicked.
-  // (For privacy, Supabase returns the same response if the email is already registered.)
-  return { data: { needsEmailVerification: !data.session }, error: null };
+  return { data: { user: data.user, session: data.session }, error: null };
 }
 
-/** Log in with a username OR email + password. Session persists across reloads. */
-export async function signIn({ username, email, password }) {
-  const id = resolveIdentifier(username ?? email);
+/** Log in with username + password. The session persists across reloads. */
+export async function signIn({ username, password }) {
+  const id = resolveUsername(username);
   if (id.error) return { data: null, error: id.error };
   if (!password) return { data: null, error: makeError('missing_password', 'Enter your password.') };
 
   const { data, error } = await supabase.auth.signInWithPassword({ email: id.email, password });
   if (error) {
     const e = normalizeError(error);
-    if (e.code === 'invalid_credentials') e.message = 'Incorrect username/email or password.';
+    if (e.code === 'invalid_credentials') e.message = 'Incorrect username or password.';
     return { data: null, error: e };
   }
 
@@ -190,21 +166,9 @@ export async function updatePassword(newPassword, confirmPassword) {
   return { data: { user: data.user }, error: null };
 }
 
-/** Re-send the verification email for an unconfirmed account. */
-export async function resendVerification(email) {
-  email = (email || '').trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) return { data: null, error: makeError('invalid_email', 'Enter a valid email address.') };
-  const { error } = await supabase.auth.resend({
-    type: 'signup',
-    email,
-    options: { emailRedirectTo: pageUrl('login.html?verified=1') },
-  });
-  return { data: error ? null : { sent: true }, error: normalizeError(error) };
-}
-
 /**
  * Subscribe to auth changes. Events: 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED',
- * 'USER_UPDATED', 'PASSWORD_RECOVERY', 'INITIAL_SESSION'.
+ * 'USER_UPDATED', 'INITIAL_SESSION'.
  * @returns a function that unsubscribes.
  */
 export function onAuthChange(callback) {
@@ -212,7 +176,7 @@ export function onAuthChange(callback) {
   return () => data.subscription.unsubscribe();
 }
 
-/** The signed-in student's profile row: { id, display_name, created_at, last_active_at }. */
+/** The signed-in student's profile: { id, username, display_name, created_at, last_active_at }. */
 export async function getProfile() {
   const { data: { user } } = await getSession();
   if (!user) return { data: null, error: makeError('not_authenticated', 'Please log in to continue.') };
@@ -221,13 +185,8 @@ export async function getProfile() {
     .select('id, display_name, created_at, last_active_at')
     .eq('id', user.id)
     .single();
-  const isUsername = user.email?.endsWith('@' + USERNAME_DOMAIN);
   return {
-    data: error ? null : {
-      ...data,
-      username: isUsername ? decodeUsername(user.email.split('@')[0]) : null,
-      email: isUsername ? null : user.email,
-    },
+    data: error ? null : { ...data, username: decodeUsername(user.email.split('@')[0]) },
     error: normalizeError(error),
   };
 }

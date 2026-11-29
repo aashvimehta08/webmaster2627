@@ -15,7 +15,7 @@ Your HTML page
                                js/supabase-client.js  (one shared connection)
                                             │  HTTPS
                                             ▼
-                Supabase  ── Auth (accounts, passwords, emails, sessions)
+                Supabase  ── Auth (accounts, passwords, sessions)
                           └─ Postgres (profiles, lesson_progress, user_stats)
                              protected by Row Level Security
 ```
@@ -58,23 +58,22 @@ Every function is `async` and returns `{ data, error }`:
 
 `login.html` is already wired up. You only need these functions if you build other pages (a header with a Log out button, a profile page, etc.).
 
-### Usernames instead of emails
-Students sign up and log in with a **username**; no email is needed. Behind the scenes the username is lower-cased, hex-encoded and stored in Supabase Auth as a placeholder address like `u616c6578@users.braingainz.invalid` (`.invalid` is a reserved domain that can never receive mail). Students never see this. Email accounts still work: anything containing `@` is treated as an email.
+### Accounts are username-only
+Students sign up and log in with a **username and password**; there are no emails anywhere. Behind the scenes the username is lower-cased, hex-encoded and stored in Supabase Auth as a placeholder address like `u616c6578@users.braingainz.invalid` (`.invalid` is a reserved domain that can never receive mail). Students never see this.
 
-* Usernames: **3–30 characters, anything except `@`** (spaces, symbols and accents are fine). They're **not case-sensitive**, and extra spaces are ignored (`Aashvi  Mehta` = `aashvi mehta`). Each one is unique.
-* The display name keeps the capitals the student typed.
-* Use `displayIdentifier(user)` to show who is logged in. It returns the username, or the email for email accounts.
-* **There is no "Forgot password" on the site.** If a student forgets their password, an admin runs `npm run reset-password -- <username> <new-password>` from the repo.
-* Supabase **"Confirm email" must stay OFF** while username accounts exist, because they can't click a verification link.
+* Usernames: **3–30 characters, anything goes** (spaces, symbols, accents). They're **not case-sensitive**, and extra spaces are ignored (`Aashvi  Mehta` = `aashvi mehta`). Each one is unique.
+* The display name keeps the capitals the student typed. `displayIdentifier(user)` returns it for "Logged in as …".
+* **There is no "Forgot password".** An admin runs `npm run reset-password -- "<username>" <new-password>` from the repo.
+* Supabase **"Confirm email" must stay OFF**.
 
 ### `signUp({ username, password, confirmPassword, displayName? })`
-Creates an account and signs the student in. `displayName` defaults to the username.
+Creates an account and signs the student in.
 
 | | |
 |---|---|
-| Parameters | `username` (or `email`), `password` (8–72 chars, at least one letter and one number), `confirmPassword` (must match), optional `displayName` (1–50 chars) |
-| Returns | `data: { needsEmailVerification: false }`. The student is now signed in. |
-| Errors | `invalid_username`, `username_taken`, `invalid_email`, `weak_password`, `password_mismatch`, `confirmation_required` (Confirm email was turned back on) |
+| Parameters | `username`, `password` (8–72 chars, at least one letter and one number), `confirmPassword` (must match), optional `displayName` (1–50 chars, defaults to the username as typed) |
+| Returns | `data: { user, session }`. The student is now signed in. |
+| Errors | `invalid_username`, `username_taken`, `weak_password`, `password_mismatch`, `confirmation_required` (Confirm email was turned back on) |
 | Auth required | No |
 
 ```js
@@ -84,12 +83,10 @@ else window.location.href = 'modules.html';
 ```
 
 ### `signIn({ username, password })`
-`username` may be a username **or** an email.
-
 | | |
 |---|---|
 | Returns | `data: { user, session }`. The session is saved automatically and survives reloads and browser restarts. |
-| Errors | `invalid_credentials` ("Incorrect username/email or password."), `invalid_username`, `email_not_confirmed`, `over_request_rate_limit` |
+| Errors | `invalid_credentials` ("Incorrect username or password."), `invalid_username`, `over_request_rate_limit` |
 | Auth required | No |
 
 ### `signOut({ everywhere }?)`
@@ -105,7 +102,7 @@ document.getElementById('logout').onclick = async () => {
 ### `getSession()`
 A fast local check (no network). Use it for UI decisions such as showing "LOGIN" or "LOG OUT" in the header.
 
-Returns `data: { session, user }`. Both are `null` when logged out. `user.email` holds the email.
+Returns `data: { session, user }`. Both are `null` when logged out. Use `displayIdentifier(user)` for the student's name.
 
 ```js
 const { data } = await getSession();
@@ -122,9 +119,8 @@ Put this at the top of every page that needs an account. It returns the user, or
 | Function | Purpose |
 |---|---|
 | `updatePassword(newPassword, confirmPassword)` | Change the password while logged in |
-| `resendVerification(email)` | Re-send the verification email |
 | `onAuthChange((event, session) => …)` | React to `SIGNED_IN` / `SIGNED_OUT` etc. Returns an unsubscribe function |
-| `getProfile()` | `data: { id, username, email, display_name, created_at, last_active_at }`. `username` is set for username accounts, `email` for email accounts |
+| `getProfile()` | `data: { id, username, display_name, created_at, last_active_at }` |
 | `updateDisplayName(name)` | Rename (1–50 chars) |
 | `deleteAccount()` | Permanently deletes the account and all progress. Ask for confirmation first! |
 
@@ -261,7 +257,7 @@ You read these through the functions above. Direct writes are blocked; all chang
 | `last_active_at` | timestamptz | updated on login and on learning activity |
 | `updated_at` | timestamptz | automatic |
 
-Email is **not** copied here. Read it from `getSession().data.user.email`.
+Usernames aren't copied here; use `getProfile().data.username`.
 
 ### `lesson_progress`: one row per student per lesson (unique on `user_id, module_id, lesson_id`)
 | Column | Type | Notes |
@@ -290,12 +286,11 @@ Email is **not** copied here. Read it from `getSession().data.user.email`.
 | code | Meaning |
 |---|---|
 | `not_authenticated` | Not logged in or session expired → send to `login.html` |
-| `invalid_credentials` | Wrong email/password |
-| `email_not_confirmed` | Hasn't clicked the verification link |
-| `invalid_username`, `username_taken`, `invalid_email`, `weak_password`, `password_mismatch`, `invalid_display_name` | Form validation |
+| `invalid_credentials` | Wrong username/password |
+| `invalid_username`, `username_taken`, `weak_password`, `password_mismatch`, `invalid_display_name` | Form validation |
 | `invalid_module_id`, `invalid_lesson_id`, `invalid_badge_id` | Bad id format |
 | `invalid_xp`, `invalid_score`, `invalid_progress_percent` | Out-of-range numbers |
-| `over_email_send_rate_limit`, `over_request_rate_limit` | Too many attempts; wait and retry |
+| `over_request_rate_limit` | Too many attempts; wait and retry |
 | `network_error` | Offline / server unreachable |
 
 ## 8. Testing locally
