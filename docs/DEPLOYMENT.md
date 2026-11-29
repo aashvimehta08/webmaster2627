@@ -27,7 +27,7 @@ There are no servers or serverless functions of our own. The browser talks to Su
    (Alternative: paste `supabase/migrations/20261122000000_initial_schema.sql` into Dashboard → SQL Editor → Run.)
 3. **Authentication → Sign In / Providers → Email:**
    * Email provider: **enabled**
-   * **Confirm email: OFF (required).** Students sign up with a **username**, which is stored as a placeholder address on the reserved `.invalid` domain and can never receive email. **Do not turn Confirm email back on**: username sign-ups would fail, because nobody can click the link. There is no "Forgot password" on the site; an admin resets passwords with `npm run reset-password -- <username> <new-password>`.
+   * **Confirm email: OFF (required).** Students sign up with a **username** (3–30 characters, anything except `@`), which is stored hex-encoded as a placeholder address on the reserved `.invalid` domain and can never receive email. **Do not turn Confirm email back on**: username sign-ups would fail, because nobody can click the link. There is no "Forgot password" on the site; an admin resets passwords with `npm run reset-password -- "<username>" <new-password>` (quote usernames that contain spaces or symbols).
    * Minimum password length: **8**. Password requirements: *letters and digits*.
    * Secure password change: ON
 4. **Authentication → URL Configuration:**

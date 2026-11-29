@@ -16,8 +16,11 @@ if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(new
   process.exit(1);
 }
 
-const value = identifier.trim().toLowerCase();
-const email = value.includes('@') ? value : `${value}@${USERNAME_DOMAIN}`;
+// Same username encoding as js/auth.js (keep in sync).
+const encodeUsername = (u) => 'u' + Array.from(new TextEncoder().encode(
+  u.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()), (b) => b.toString(16).padStart(2, '0')).join('');
+const raw = identifier.trim();
+const email = raw.includes('@') ? raw.toLowerCase() : `${encodeUsername(raw)}@${USERNAME_DOMAIN}`;
 const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

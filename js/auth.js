@@ -10,31 +10,51 @@ const MIN_PASSWORD = 8;
 // placeholder address on the reserved ".invalid" domain (it can never receive mail).
 // Students only ever see and type their username.
 export const USERNAME_DOMAIN = 'users.braingainz.invalid';
-const USERNAME_RE = /^[a-z0-9_.-]{3,20}$/;
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 30;
+
+// Usernames may contain anything except "@" (spaces, symbols, any language).
+// They're case-insensitive: trimmed, inner spaces collapsed, lower-cased, then
+// hex-encoded so the placeholder address is always valid: "Aashvi M" -> "u6161736876692...@users.braingainz.invalid".
+function normalizeUsername(value) {
+  return (value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+function encodeUsername(normalized) {
+  return 'u' + Array.from(new TextEncoder().encode(normalized), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+function decodeUsername(localPart) {
+  if (!/^u([0-9a-f]{2})+$/.test(localPart)) return localPart;
+  const bytes = localPart.slice(1).match(/../g).map((h) => parseInt(h, 16));
+  return new TextDecoder().decode(new Uint8Array(bytes));
+}
 
 /**
  * Turns what the student typed (username OR email) into the address Supabase uses.
  * @returns {{ email, isUsername } | { error }}
  */
 export function resolveIdentifier(identifier) {
-  const value = (identifier || '').trim().toLowerCase();
-  if (value.includes('@')) {
+  const raw = (identifier || '').trim();
+  if (raw.includes('@')) {
+    const value = raw.toLowerCase();
     if (!EMAIL_RE.test(value) || value.endsWith('@' + USERNAME_DOMAIN)) {
-      return { error: makeError('invalid_email', 'Enter a valid username or email address.') };
+      return { error: makeError('invalid_email',
+        'That isn\'t a valid email. Usernames can be anything except they can\'t contain "@".') };
     }
     return { email: value, isUsername: false };
   }
-  if (!USERNAME_RE.test(value)) {
-    return { error: makeError('invalid_username',
-      'Usernames are 3–20 characters: letters, numbers, dots, dashes or underscores (no spaces).') };
+  const name = normalizeUsername(raw);
+  const length = Array.from(name).length;
+  if (length < USERNAME_MIN || length > USERNAME_MAX || new TextEncoder().encode(name).length > 30) {
+    return { error: makeError('invalid_username', `Usernames must be ${USERNAME_MIN}–${USERNAME_MAX} characters long.`) };
   }
-  return { email: `${value}@${USERNAME_DOMAIN}`, isUsername: true };
+  return { email: `${encodeUsername(name)}@${USERNAME_DOMAIN}`, isUsername: true, username: name };
 }
 
 /** What to show for a signed-in user: their username, or their email for email accounts. */
 export function displayIdentifier(user) {
   if (!user?.email) return '';
-  return user.email.endsWith('@' + USERNAME_DOMAIN) ? user.email.split('@')[0] : user.email;
+  if (!user.email.endsWith('@' + USERNAME_DOMAIN)) return user.email;
+  return user.user_metadata?.display_name || decodeUsername(user.email.split('@')[0]);
 }
 
 // Absolute URL of a page on this site (works locally and on Vercel).
@@ -65,7 +85,8 @@ function validatePassword(password, confirmPassword) {
 export async function signUp({ username, email, password, confirmPassword, displayName }) {
   const id = resolveIdentifier(username ?? email);
   if (id.error) return { data: null, error: id.error };
-  displayName = (displayName || '').trim() || (id.isUsername ? id.email.split('@')[0] : '');
+  // Display name keeps the capitals the student typed ("Aashvi M"); the login itself is case-insensitive.
+  displayName = (displayName || '').trim() || (id.isUsername ? (username ?? email).trim().replace(/\s+/g, ' ') : '');
 
   if (displayName.length < 1 || displayName.length > 50) {
     return { data: null, error: makeError('invalid_display_name', 'Display name must be 1–50 characters.') };
@@ -204,7 +225,7 @@ export async function getProfile() {
   return {
     data: error ? null : {
       ...data,
-      username: isUsername ? user.email.split('@')[0] : null,
+      username: isUsername ? decodeUsername(user.email.split('@')[0]) : null,
       email: isUsername ? null : user.email,
     },
     error: normalizeError(error),

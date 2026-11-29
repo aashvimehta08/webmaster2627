@@ -59,9 +59,10 @@ Every function is `async` and returns `{ data, error }`:
 `login.html` is already wired up. You only need these functions if you build other pages (a header with a Log out button, a profile page, etc.).
 
 ### Usernames instead of emails
-Students sign up and log in with a **username**; no email is needed. Behind the scenes, `alex` is stored in Supabase Auth as `alex@users.braingainz.invalid`, a reserved domain that can never receive mail. Students never see this address. Email accounts still work: anything containing `@` is treated as an email.
+Students sign up and log in with a **username**; no email is needed. Behind the scenes the username is lower-cased, hex-encoded and stored in Supabase Auth as a placeholder address like `u616c6578@users.braingainz.invalid` (`.invalid` is a reserved domain that can never receive mail). Students never see this. Email accounts still work: anything containing `@` is treated as an email.
 
-* Usernames: 3–20 characters, letters/numbers/`.`/`_`/`-`, case-insensitive (`Alex` = `alex`), unique.
+* Usernames: **3–30 characters, anything except `@`** (spaces, symbols and accents are fine). They're **not case-sensitive**, and extra spaces are ignored (`Aashvi  Mehta` = `aashvi mehta`). Each one is unique.
+* The display name keeps the capitals the student typed.
 * Use `displayIdentifier(user)` to show who is logged in. It returns the username, or the email for email accounts.
 * **There is no "Forgot password" on the site.** If a student forgets their password, an admin runs `npm run reset-password -- <username> <new-password>` from the repo.
 * Supabase **"Confirm email" must stay OFF** while username accounts exist, because they can't click a verification link.
