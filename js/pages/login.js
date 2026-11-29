@@ -1,5 +1,5 @@
 // Connects login.html to the auth API. No visual changes beyond status messages.
-import { signIn, signUp, signOut, getSession, resetPassword, resendVerification, onAuthChange, displayIdentifier } from '../auth.js';
+import { signIn, signUp, signOut, getSession, resendVerification, onAuthChange, displayIdentifier } from '../auth.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -55,20 +55,6 @@ $('loginForm').addEventListener('submit', async (e) => {
   }
   show(msg, 'Logged in! Redirecting…', 'success');
   window.location.href = nextPage();
-});
-
-// ---- Forgot password (uses the email typed in the login box; username accounts get told to ask a teacher) ----
-$('forgotPasswordButton').addEventListener('click', async (e) => {
-  const msg = $('loginMessage');
-  const email = $('loginEmail').value.trim();
-  if (!email) {
-    show(msg, 'Type your username or email in the box above, then click "Forgot password?" again.', 'error');
-    $('loginEmail').focus();
-    return;
-  }
-  const { error } = await busy(e.currentTarget, () => resetPassword(email));
-  show(msg, error ? error.message : 'If an account exists for that email, a password reset link is on its way.',
-       error ? 'error' : 'success');
 });
 
 // ---- Sign up ----

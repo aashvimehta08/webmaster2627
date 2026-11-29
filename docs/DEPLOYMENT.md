@@ -27,7 +27,7 @@ There are no servers or serverless functions of our own. The browser talks to Su
    (Alternative: paste `supabase/migrations/20261122000000_initial_schema.sql` into Dashboard → SQL Editor → Run.)
 3. **Authentication → Sign In / Providers → Email:**
    * Email provider: **enabled**
-   * **Confirm email: OFF (required).** Students sign up with a **username**, which is stored as a placeholder address on the reserved `.invalid` domain and can never receive email. **Do not turn Confirm email back on**: username sign-ups would fail, because nobody can click the link. Password resets for username accounts are done by an admin: `npm run reset-password -- <username> <new-password>`.
+   * **Confirm email: OFF (required).** Students sign up with a **username**, which is stored as a placeholder address on the reserved `.invalid` domain and can never receive email. **Do not turn Confirm email back on**: username sign-ups would fail, because nobody can click the link. There is no "Forgot password" on the site; an admin resets passwords with `npm run reset-password -- <username> <new-password>`.
    * Minimum password length: **8**. Password requirements: *letters and digits*.
    * Secure password change: ON
 4. **Authentication → URL Configuration:**
@@ -129,5 +129,5 @@ Items to review:
 - [ ] Site URL + Redirect URLs set to the production domain
 - [ ] Vercel env vars set, production deploy green
 - [ ] `npm run test:backend` passes against the production project
-- [ ] Manual browser check: signup → verify email → login → modules → logout → forgot password → reset
+- [ ] Manual browser check: signup → modules → logout → login → progress still there
 - [ ] Privacy review (§6) done

@@ -160,22 +160,7 @@ export async function requireAuth(loginPage = 'login.html') {
   return data.user;
 }
 
-/** Send a password-reset email. Always reports success to avoid revealing which emails exist. */
-export async function resetPassword(identifier) {
-  const id = resolveIdentifier(identifier);
-  if (id.error) return { data: null, error: id.error };
-  if (id.isUsername) {
-    return { data: null, error: makeError('username_no_email',
-      'Accounts made with a username have no email to send a reset link to. Ask your teacher to reset your password.') };
-  }
-  const { error } = await supabase.auth.resetPasswordForEmail(id.email, {
-    redirectTo: pageUrl('reset-password.html'),
-  });
-  if (error && error.code !== 'user_not_found') return { data: null, error: normalizeError(error) };
-  return { data: { sent: true }, error: null };
-}
-
-/** Set a new password. Used on reset-password.html after clicking the email link. */
+/** Change the signed-in student's password (e.g. from a future account-settings page). */
 export async function updatePassword(newPassword, confirmPassword) {
   const pwError = validatePassword(newPassword, confirmPassword);
   if (pwError) return { data: null, error: pwError };

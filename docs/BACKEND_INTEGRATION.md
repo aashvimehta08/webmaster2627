@@ -56,14 +56,14 @@ Every function is `async` and returns `{ data, error }`:
 
 ## 3. Authentication — `js/auth.js`
 
-`login.html` and `reset-password.html` are already wired up. You only need these functions if you build other pages (a header with a Log out button, a profile page, etc.).
+`login.html` is already wired up. You only need these functions if you build other pages (a header with a Log out button, a profile page, etc.).
 
 ### Usernames instead of emails
 Students sign up and log in with a **username**; no email is needed. Behind the scenes, `alex` is stored in Supabase Auth as `alex@users.braingainz.invalid`, a reserved domain that can never receive mail. Students never see this address. Email accounts still work: anything containing `@` is treated as an email.
 
 * Usernames: 3–20 characters, letters/numbers/`.`/`_`/`-`, case-insensitive (`Alex` = `alex`), unique.
 * Use `displayIdentifier(user)` to show who is logged in. It returns the username, or the email for email accounts.
-* **Forgot password doesn't work for username accounts** (there's no inbox). An admin runs `npm run reset-password -- <username> <new-password>` from the repo.
+* **There is no "Forgot password" on the site.** If a student forgets their password, an admin runs `npm run reset-password -- <username> <new-password>` from the repo.
 * Supabase **"Confirm email" must stay OFF** while username accounts exist, because they can't click a verification link.
 
 ### `signUp({ username, password, confirmPassword, displayName? })`
@@ -117,13 +117,10 @@ Like `getSession()`, but asks the server, so it also detects deleted or expired 
 ### `requireAuth(loginPage = 'login.html')`
 Put this at the top of every page that needs an account. It returns the user, or redirects to the login page and returns `null`. After login, the student is sent back to the page they came from.
 
-### `resetPassword(usernameOrEmail)`
-For **email** accounts, sends a "reset your password" email. For **username** accounts it returns error `username_no_email` (the student should ask an admin; see above). The link opens `reset-password.html`, which is already built. Always returns `data: { sent: true }` for valid emails, to avoid revealing which emails have accounts.
-
 ### Also available
 | Function | Purpose |
 |---|---|
-| `updatePassword(newPassword, confirmPassword)` | Change the password while logged in (used by `reset-password.html`) |
+| `updatePassword(newPassword, confirmPassword)` | Change the password while logged in |
 | `resendVerification(email)` | Re-send the verification email |
 | `onAuthChange((event, session) => …)` | React to `SIGNED_IN` / `SIGNED_OUT` etc. Returns an unsubscribe function |
 | `getProfile()` | `data: { id, username, email, display_name, created_at, last_active_at }`. `username` is set for username accounts, `email` for email accounts |
@@ -295,7 +292,6 @@ Email is **not** copied here. Read it from `getSession().data.user.email`.
 | `invalid_credentials` | Wrong email/password |
 | `email_not_confirmed` | Hasn't clicked the verification link |
 | `invalid_username`, `username_taken`, `invalid_email`, `weak_password`, `password_mismatch`, `invalid_display_name` | Form validation |
-| `username_no_email` | Username accounts can't reset by email |
 | `invalid_module_id`, `invalid_lesson_id`, `invalid_badge_id` | Bad id format |
 | `invalid_xp`, `invalid_score`, `invalid_progress_percent` | Out-of-range numbers |
 | `over_email_send_rate_limit`, `over_request_rate_limit` | Too many attempts; wait and retry |
