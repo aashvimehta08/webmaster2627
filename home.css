@@ -64,6 +64,7 @@ body {
     width: auto;
     margin-right: 4vw;
     object-fit: contain;
+    margin-top: 2vw;
 }
 #loginButton{
    height: 3.4vw;
