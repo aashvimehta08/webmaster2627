@@ -407,6 +407,13 @@ function renderQuestion() {
         row.className = "quiz-option";
         row.onclick = () => selectOption(idx, row);
 
+        // Accessibility: reachable with Tab, picked with Enter/Space (see js/a11y.js),
+        // and announced to screen readers as a radio option.
+        row.tabIndex = 0;
+        row.dataset.a11y = "1";
+        row.setAttribute("role", "radio");
+        row.setAttribute("aria-checked", "false");
+
         const circle = document.createElement("div");
         circle.className = "radio-circle";
 
@@ -428,9 +435,11 @@ function selectOption(idx, element) {
 
     document.querySelectorAll(".quiz-option").forEach(opt => {
         opt.classList.remove("selected");
+        opt.setAttribute("aria-checked", "false");
     });
 
     element.classList.add("selected");
+    element.setAttribute("aria-checked", "true");
 }
 
 

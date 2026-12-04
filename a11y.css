@@ -1,0 +1,146 @@
+/* Accessibility additions. Nothing here changes how the site looks with a mouse. */
+
+/* "Skip to main content": hidden until a keyboard user presses Tab. */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1000;
+    padding: 10px 16px;
+    background: #104170;
+    color: #ffffff;
+    font-family: "Arya", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 0 0 8px 0;
+    text-decoration: none;
+}
+.skip-link:focus {
+    left: 0;
+}
+
+/* Focus ring: only shows when navigating with the keyboard (not on mouse clicks). */
+:focus-visible {
+    outline: 3px solid #FFBF47;
+    outline-offset: 3px;
+}
+/* Elements that only receive focus programmatically (skip-link target) don't need a ring. */
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* Respect the device setting "Reduce motion". */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+    .formButton:hover,
+    .nav-card:hover {
+        transform: none !important;
+    }
+}
+
+/* ---------- SETTINGS button (top bar on every page) ---------- */
+#settingsButton {
+    height: 3.4vw;
+    width: 11vw;
+    font-family: "Arya";
+    font-size: 2vw;
+    font-weight: bolder;
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1vw;
+    border-color: #3098F6;
+    background-color: #68C5F8;
+    border-style: solid;
+    -webkit-text-stroke: 0.2vw #3098F6;
+    paint-order: stroke fill;
+    cursor: pointer;
+}
+/* Keep the top-bar buttons grouped on the right now that there are three. */
+#topSection > #settingsButton { margin-left: auto !important; }
+#topSection > #settingsButton ~ button { margin-left: 0 !important; }
+
+/* ---------- Settings chosen on the Settings page ---------- */
+
+/* Text size: js/a11y.js enlarges the reading text only (not the layout, top bar,
+   footer or big titles), so pages keep their shape. Fixed-height boxes grow to fit. */
+html.a11y-text-large #contentBox,
+html.a11y-text-xlarge #contentBox {
+    height: auto;
+    min-height: 36vw;
+}
+html.a11y-text-large #articleView,
+html.a11y-text-xlarge #articleView,
+html.a11y-text-large #articleScrollArea,
+html.a11y-text-xlarge #articleScrollArea,
+html.a11y-text-large #quizView,
+html.a11y-text-xlarge #quizView {
+    height: auto;
+}
+
+/* High contrast: stronger, darker text and outlines. */
+html.a11y-contrast body {
+    filter: contrast(1.35) saturate(1.15);
+}
+html.a11y-contrast p,
+html.a11y-contrast label,
+html.a11y-contrast li,
+html.a11y-contrast .sub-title,
+html.a11y-contrast .sub-status,
+html.a11y-contrast #articleBody,
+html.a11y-contrast #questionText,
+html.a11y-contrast .quiz-option span {
+    color: #000000 !important;
+}
+html.a11y-contrast #topSection p,
+html.a11y-contrast footer p,
+html.a11y-contrast .ribbon-content *,
+html.a11y-contrast .nav-card * {
+    color: #ffffff !important;
+}
+
+/* Easy-to-read font for reading text. The big decorative page titles (h1) and the
+   top-bar buttons keep their font so they still fit their space. */
+html.a11y-font body,
+html.a11y-font body *:not(h1):not(h1 *):not(#topSection *):not(.pdfbutton):not(.pdfbutton *):not(svg):not(path) {
+    font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif !important;
+}
+
+/* Extra spacing between letters, words and lines. */
+html.a11y-spacing p,
+html.a11y-spacing li,
+html.a11y-spacing label,
+html.a11y-spacing #articleBody,
+html.a11y-spacing #questionText,
+html.a11y-spacing .quiz-option span,
+html.a11y-spacing .module-desc,
+html.a11y-spacing .text {
+    line-height: 1.8 !important;
+    letter-spacing: 0.06em !important;
+    word-spacing: 0.16em !important;
+}
+
+/* Underline links so they don't rely on colour alone. */
+html.a11y-links a {
+    text-decoration: underline !important;
+    text-underline-offset: 0.15em;
+}
+
+/* Reduce motion (same as the device-level setting, but chosen here). */
+html.a11y-motion *,
+html.a11y-motion *::before,
+html.a11y-motion *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+}
+html.a11y-motion .formButton:hover,
+html.a11y-motion .nav-card:hover {
+    transform: none !important;
+}

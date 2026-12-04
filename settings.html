@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRAINGAINZ.EDU | Settings</title>
+    <script src="js/a11y-prefs.js"></script>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="a11y.css">
+    <link rel="stylesheet" href="settings.css">
+    <script src="js/a11y.js" defer></script>
+</head>
+
+<body>
+    <div id="topSection">
+        <h1 id="webText">BRAINGAINZ.EDU</h1>
+        <button id="settingsButton" type="button" aria-current="page" onclick="window.location.href='settings.html'">SETTINGS</button>
+        <button id="sourcesButton" type="button" onclick="window.location.href='sources.html'">REFERENCES</button>
+        <button id="homeButton" type="button" onclick="window.location.href='index.html'">HOME</button>
+    </div>
+
+    <h1 id="pageTitle">
+        <span id="loginTitle">Settings</span>
+    </h1>
+
+    <div class="formContainer">
+        <form id="settingsForm" class="formSection" novalidate>
+            <p class="settingsIntro">
+                Accessibility settings. Changes apply right away on every page
+                and are saved on this device.
+            </p>
+
+            <fieldset class="settingsGroup">
+                <legend>Text size</legend>
+                <div class="choiceRow" role="radiogroup" aria-label="Text size">
+                    <label class="choice"><input type="radio" name="textSize" value="normal"> Normal</label>
+                    <label class="choice"><input type="radio" name="textSize" value="large"> Large</label>
+                    <label class="choice"><input type="radio" name="textSize" value="xlarge"> Extra large</label>
+                </div>
+            </fieldset>
+
+            <fieldset class="settingsGroup">
+                <legend>Display and reading</legend>
+                <label class="toggle">
+                    <input type="checkbox" name="highContrast">
+                    <span><strong>High contrast</strong>: darker text and stronger colours.</span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" name="readableFont">
+                    <span><strong>Easy-to-read font</strong>: a plain, clear font for all text.</span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" name="textSpacing">
+                    <span><strong>Extra text spacing</strong>: more space between letters, words and lines.</span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" name="underlineLinks">
+                    <span><strong>Underline links</strong>: makes links easy to spot.</span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" name="reduceMotion">
+                    <span><strong>Reduce motion</strong>: turns off hover and movement effects.</span>
+                </label>
+            </fieldset>
+
+            <p id="settingsMessage" class="formMessage" role="status" aria-live="polite"></p>
+
+            <button id="resetSettings" class="formButton loginButton" type="button">
+                RESET TO DEFAULTS
+            </button>
+        </form>
+
+        <div class="divider">
+            <span></span>
+            <h2>ALWAYS ON</h2>
+            <span></span>
+        </div>
+
+        <div class="formSection">
+            <ul class="alwaysOnList">
+                <li><strong>Keyboard navigation</strong>: use Tab to move, Enter or Space to choose, including lesson cards and quiz answers.</li>
+                <li><strong>Skip to main content</strong>: press Tab once on any page to jump past the menu.</li>
+                <li><strong>Focus outline</strong>: a gold outline shows where you are when using the keyboard.</li>
+                <li><strong>Screen reader support</strong>: labelled forms, image descriptions, and announced quiz progress.</li>
+                <li><strong>Device "Reduce motion" setting</strong> is respected automatically.</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <div id="footerSection">
+          <div id="contactUsSection">
+            <h2 id="footerTitle" class="footerText">CONTACT US</h2>
+            <p id="phoneNumber" class="footerText footerInfo">720-515-7839</p>
+            <p id="email" class="footerText footerInfo">brAln.gainz@gmail.com</p>
+          </div>
+          <div id="socialsSection">
+            <div id="faceboockCircle" class="social top">
+              <img id="facebookIcon" class="socialIcon" src="facebook.png" alt="Facebook">
+            </div>
+            <div id="instagramCircle" class="social left">
+              <img id="instagramIcon" class="socialIcon" src="instagram.png" alt="Instagram">
+            </div>
+            <div id="twitterCircle" class="social right">
+              <img id="twitterIcon" class="socialIcon" src="twitter-alt.png" alt="X (Twitter)">
+            </div>
+            <div id="linkedinCircle" class="social bottom">
+              <img id="linkedinIcon" class="socialIcon" src="linkedin.png" alt="LinkedIn">
+            </div>
+          </div>
+          <div id="logoSection">
+            <img id="footerLogo" src="logo.png" alt="BrainGainz logo">
+          </div>
+        </div>
+    </footer>
+    <script src="js/pages/settings.js"></script>
+</body>
+</html>
